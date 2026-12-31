@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chase Themes Ranking (1x1x1x1 Edition)</title>
+<style>
+:root{color-scheme:dark;--bg:#101014;--panel:#191920;--panel2:#22222b;--line:#343440;--text:#f4f4f7;--muted:#a5a5b2;--accent:#8b5cf6}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#252036 0,#101014 52%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{width:min(1120px,94vw);margin:0 auto;padding:42px 0 64px}
+header{text-align:center;margin-bottom:32px}
+h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.08;margin:0;font-weight:850;letter-spacing:-.04em}
+.subtitle{margin-top:8px;color:#b8a8dc;font-size:1rem;letter-spacing:.04em}
+.intro{color:var(--muted);margin:14px 0 0}
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:22px;align-items:start}
+section{background:rgba(25,25,32,.92);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 16px 48px #0003}
+h2{font-size:1.05rem;margin:0 0 14px}
+#ranking{display:grid;gap:10px}
+.slot{display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:center;min-height:82px;padding:9px;border:1px dashed #4a4659;border-radius:13px;background:#15151c;transition:.15s}
+.slot.over{border-color:var(--accent);background:#292039}
+.rank{display:grid;place-items:center;width:42px;height:42px;border-radius:11px;background:#302a3d;color:#d9c8ff;font-size:1.05rem;font-weight:800}
+.slot-content{min-width:0;display:flex;align-items:center;gap:12px;color:var(--muted)}
+.slot-content img{width:112px;aspect-ratio:16/9;object-fit:cover;border-radius:8px}
+.slot-content strong{color:var(--text);font-size:.92rem}
+.empty{font-size:.9rem;color:#858594}
+.contestants{display:grid;gap:12px}
+.contestant{display:grid;grid-template-columns:126px 1fr;gap:12px;align-items:center;padding:9px;border:1px solid var(--line);border-radius:13px;background:#15151c;cursor:grab;user-select:none}
+.contestant:active{cursor:grabbing}
+.contestant img{display:block;width:126px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#30303a}
+.contestant strong{display:block;font-size:.9rem;line-height:1.3}
+.contestant small{display:block;color:var(--muted);margin-top:5px}
+.contestant a{color:#c4a7ff;text-decoration:none}
+.contestant a:hover{text-decoration:underline}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:9px 13px;font:inherit;cursor:pointer}
+button:hover{border-color:#8b5cf6}
+.hint{font-size:.82rem;color:var(--muted);margin:13px 0 0}
+@media(max-width:760px){.layout{grid-template-columns:1fr}main{padding-top:30px}.contestant{grid-template-columns:112px 1fr}.contestant img{width:112px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Chase Themes Ranking</h1>
+<div class="subtitle">(1x1x1x1 Edition)</div>
+<p class="intro">Drag a chase theme into the ranking. Click a thumbnail to open its YouTube video.</p>
+</header>
+<div class="layout">
+<section>
+<h2>Your ranking</h2>
+<div id="ranking"></div>
+<div class="actions"><button id="reset">Reset ranking</button></div>
+<p class="hint">Drop a theme into any position. Themes already ranked will move back to the contestant list when replaced.</p>
+</section>
+<section>
+<h2>Chase themes</h2>
+<div id="contestants" class="contestants"></div>
+<p class="hint">Drag the cards into the ranking on the left.</p>
+</section>
+</div>
+</main>
+<script>
+const themes = [
+  {id:"storm",name:"I OF THE STORM (1x1x1x1)",video:"https://youtu.be/iSbBQOTqpJw",youtubeId:"iSbBQOTqpJw"},
+  {id:"milestone",name:"Milestone IV 1x1x1x1",video:"https://youtu.be/nRixYL55G9E",youtubeId:"nRixYL55G9E"},
+  {id:"incoming",name:"Incoming Transmission (Crazyblox)",video:"https://youtu.be/VMSAiWCcjaE",youtubeId:"VMSAiWCcjaE"},
+  {id:"disgraced",name:"Disgraced (Hacklord)",video:"https://youtu.be/PXJOODc7HFg",youtubeId:"PXJOODc7HFg"},
+  {id:"cut-through",name:"Cut Through The Heart (Harbinger Of The Neverending Winter)",video:"https://youtu.be/LNq4k0fdCew",youtubeId:"LNq4k0fdCew"},
+  {id:"domino",name:"Domino Effect (Old Primordial)",video:"https://youtu.be/D9tLX2mIxkQ",youtubeId:"D9tLX2mIxkQ"},
+  {id:"primordial",name:"Primordial",video:"https://youtu.be/LNUWUg-OBDE",youtubeId:"LNUWUg-OBDE"},
+  {id:"hatred",name:"Hatred Incarnate (Classic/4x4x4x4/Gatito)",video:"https://youtu.be/Qzi7dShWaeE",youtubeId:"Qzi7dShWaeE"},
+  {id:"dead-man",name:"Dead Man Walking (Deathwish)",video:"https://youtu.be/Q42_tcROHYg",youtubeId:"Q42_tcROHYg"},
+  {id:"shrouded",name:"Shrouded (xX4ceOfSpadesXx)",video:"https://youtu.be/QUf800KYJwE",youtubeId:"QUf800KYJwE"},
+  {id:"unreggcognizable",name:"Unreggcognizable (1Eggs)",video:"https://youtu.be/X3zsdWME2a8",youtubeId:"X3zsdWME2a8"},
+  {id:"hajimari",name:"Hajimari No Owari (Martyr)",video:"https://youtu.be/VsRK096I9-E",youtubeId:"VsRK096I9-E"},
+  {id:"catharsis",name:"Catharsis (The Pestilence)",video:"https://youtu.be/VecpOz4i9vw",youtubeId:"VecpOz4i9vw"},
+  {id:"bad-faith",name:"Bad Faith (Betrayed/Demon King)",video:"https://youtu.be/l3N6J2E6tmI",youtubeId:"l3N6J2E6tmI"},
+  {id:"end-is-nigh",name:"The End Is Nigh (Timeless)",video:"https://youtu.be/oYbU6PuPXn4",youtubeId:"oYbU6PuPXn4"},
+  {id:"frostbite",name:"Frostbite (Diva/Old Divadayo)",video:"https://youtu.be/co-uzTnGSfA",youtubeId:"co-uzTnGSfA"},
+  {id:"unmistakeable",name:"Unmistakeable (Champion/Prism)",video:"https://youtu.be/V82pwXyESEc",youtubeId:"V82pwXyESEc"}
+];
+let ranked = [];
+const rankingEl=document.getElementById("ranking");
+const contestantsEl=document.getElementById("contestants");
+function thumb(t){return `https://i.ytimg.com/vi/${t.youtubeId}/hqdefault.jpg`}
+function card(t){
+ const el=document.createElement("article");
+ el.className="contestant";el.draggable=true;el.dataset.id=t.id;
+ el.innerHTML=`<a href="${t.video}" target="_blank" rel="noopener noreferrer" aria-label="Watch ${t.name} on YouTube"><img src="${thumb(t)}" alt="YouTube thumbnail for ${t.name}"></a><div><strong>${t.name}</strong><small><a href="${t.video}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></small></div>`;
+ el.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",t.id);e.dataTransfer.effectAllowed="move"});
+ return el;
+}
+function render(){
+ rankingEl.innerHTML="";
+ for(let i=0;i<themes.length;i++){
+  const t=ranked[i]?themes.find(x=>x.id===ranked[i]):null;
+  const slot=document.createElement("div");slot.className="slot";slot.dataset.index=i;
+  slot.innerHTML=`<div class="rank">#${i+1}</div><div class="slot-content">${t?`<div class="ranked-card" draggable="true" data-id="${t.id}" style="display:flex;align-items:center;gap:12px;min-width:0;cursor:grab"><a href="${t.video}" target="_blank" rel="noopener noreferrer"><img src="${thumb(t)}" alt=""></a><strong>${t.name}</strong></div>`:'<span class="empty">Drop a chase theme here</span>'}</div>`;
+  const rankedCard=slot.querySelector(".ranked-card");
+  if(rankedCard) rankedCard.addEventListener("dragstart",e=>{e.dataTransfer.setData("text/plain",t.id);e.dataTransfer.effectAllowed="move"});
+  slot.addEventListener("dragover",e=>{e.preventDefault();slot.classList.add("over");e.dataTransfer.dropEffect="move"});
+  slot.addEventListener("dragleave",()=>slot.classList.remove("over"));
+  slot.addEventListener("drop",e=>{
+   e.preventDefault();slot.classList.remove("over");
+   const id=e.dataTransfer.getData("text/plain");if(!themes.some(x=>x.id===id))return;
+   const previous=ranked.indexOf(id);
+   const displaced=ranked[i] || null;
+   if(previous!==-1) ranked[previous]=displaced;
+   ranked[i]=id;
+   ranked=ranked.slice(0,themes.length);
+   render();
+  });
+  rankingEl.appendChild(slot);
+ }
+ contestantsEl.innerHTML="";
+ themes.filter(t=>!ranked.includes(t.id)).forEach(t=>contestantsEl.appendChild(card(t)));
+}
+document.getElementById("reset").addEventListener("click",()=>{ranked=[];render()});
+render();
+</script>
+</body>
+</html>
